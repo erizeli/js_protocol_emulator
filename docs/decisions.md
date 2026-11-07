@@ -119,3 +119,75 @@ On this machine the environment is created with `/usr/bin/python3`.
 The capture test runner follows cocotb's Makefile interface:
 https://docs.cocotb.org/en/v2.0.0/quickstart.html
 O07 is resolved for capture simulation; CI and other block targets are deferred.
+
+## Organizer Requirements — Recorded 2026-10-11
+
+Source: Jane Street organizer email supplied by Ayush in chat. These are email
+requirements and guidance, not independently checked current template availability.
+
+- Design to 6x4 CMOS5L tiles for now. The planned maximum is 8x4; the email
+  expects a template around mid-October. Do not assume that upgrade is available.
+- IHP SRAM macros are permitted, including multiple macros, provided the design
+  fits and passes precheck. Permission does not select SRAM for our event buffer.
+- Available I/O: eight inputs, eight outputs, and eight bidirectional digital
+  pins, plus clock and reset. The two-pin MVP is not the final pin allocation.
+- There is no required clock frequency or protocol speed. Choose a clock that
+  meets demonstrated protocol timing and closes timing after place-and-route.
+  UART, SPI modes 0–3, and I2C at 100/400 kHz are suggested starting targets.
+  Concurrent protocols and both controller/target roles are optional advantages.
+- The fabricated chip must be reprogrammable for new protocols. A CPU is not
+  required, but software tooling and example programs/bitstreams are required.
+  Capture and replay alone do not yet demonstrate this capability.
+- Program loading is our responsibility; the demo-board microcontroller is a
+  suggested host. Deselection powers down the design and loses state, so reset
+  and program reload must establish a known operating state.
+- External pull-ups, transceivers, and level shifters are permitted and must be
+  documented. The email describes 3.3 V demo-board I/O and says pad performance
+  is not yet characterized; do not infer a maximum signal rate from that voltage.
+- Submit a public repository by January 18, 2027 with RTL, tests, passing Tiny
+  Tapeout GDS/precheck, architecture/programming documentation, software tools,
+  examples, and verification write-up. Describe AI usage. Video is optional.
+  Development may remain private before submission.
+
+### O08 — Programmability and host loading
+
+Choose the minimal programmable operations needed for new protocols: for
+example, timed output changes, input waits, branching, and repetition. These
+are candidate operations, not a selected instruction set. Decide what runs on
+chip versus host, how a program is loaded, and what software translates it.
+Resolve before committing to the event-processor architecture or shared storage.
+
+### O09 — Physical integration and protocol demonstrations
+
+Choose final pin allocation, bidirectional drive control, reset/reload sequence,
+protocol speeds, clock target, and buffer implementation/depth. Start with the
+6x4 budget and verify resource/timing results in the Tiny Tapeout flow early.
+SRAM is an option to evaluate rather than a reason to enlarge storage now.
+
+### O10 — Submission preparation
+
+Track public-repository readiness, GDS/precheck, software examples, verification
+documentation, AI-use description, and any external hardware requirements.
+Deadline from the email: January 18, 2027; no cutoff time/timezone was specified.
+
+## Architecture Candidates — 2026-10-13
+
+Source: professor suggestions relayed by Ayush. These are candidates for O08,
+not accepted architecture changes or established novelty claims.
+
+- Programmable FSM with LUT: load state/condition-to-action rules after
+  fabrication. Could react to inputs and timer expiration, with counters and
+  shift registers supplying timing/data operations. Evaluate table size,
+  condition selection, and configuration software before implementation.
+- CGRA: configure operations and connections among reusable processing blocks.
+  Could provide parallel timing, bit handling, and checking. Evaluate routing,
+  configuration storage, and software-mapping cost against the tile budget.
+- Run-length encoding: store stable sample values with durations to conserve
+  event memory. Existing transition/delta capture already avoids repeated
+  samples, but is not a complete run-length stream: final idle duration and
+  long runs need representation. Compression does not provide programmability
+  by itself and may expand data when transitions occur every cycle.
+
+Suggested next comparison: express one UART transmitter and one input-dependent
+exchange using candidate FSM operations, then estimate state/configuration
+storage. This is a proposed evaluation, not authorization to implement new RTL.

@@ -3,6 +3,9 @@
 Protocol-agnostic event capture, storage, modification, and deterministic replay
 for the Jane Street Tiny Tapeout competition.
 
+programmable fsm w lut/ cgra / serv
+run length encoder 
+
 The initial MVP milestone is capture → store → replay. Event modification,
 protocol demonstrations, and physical integration follow later.
 
