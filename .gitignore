@@ -9,6 +9,15 @@ sim_build/
 results.xml
 *.vcd
 *.fst
+*.fst.hier
+
+# Tiny Tapeout tools and generated physical design artifacts
+/tt/
+/runs/
+/tt_submission/
+/src/user_config.json
+/src/config_merged.json
+/test/gate_level_netlist.v
 
 # Host metadata
 .DS_Store

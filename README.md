@@ -11,7 +11,8 @@ protocol demonstrations, and physical integration follow later.
 
 ## Layout
 
-- `src/`: synthesizable SystemVerilog; capture implemented; other blocks are placeholders.
+- `src/` contains the capture engine, event type and Tiny Tapeout wrapper.
+- `test/` provides the Tiny Tapeout test and synthesis commands.
 - `verification/`: cocotb tests, Python model, and simulation-only harness.
 - `docs/decisions.md`: active record of agreed decisions, implications, and open choices.
 - `docs/mvp-contract.md`: interface and timing contracts to settle before RTL.
@@ -45,3 +46,29 @@ make -C verification WAVES=1
 Waveforms are generated under `verification/sim_build/`. Tests currently use two
 pins and an eight-bit delta. This verifies sampled capture, not external pin
 synchronization, event storage, or replay.
+
+## Tiny Tapeout bring-up
+
+The [pin guide](docs/info.md) describes the capture-only build. The
+[project metadata](info.yaml) selects IHP CMOS5L 8×4 in combination with
+the GDS workflow. The 50 MHz target matches the template's 20 ns constraint.
+These settings and the pinout are provisional.
+
+From the repository root, run these checks with Yosys and the simulation
+dependencies above.
+
+```sh
+make -C test synth
+make -C test
+```
+
+The first command checks generic synthesis. The second tests the wrapper
+through its pins. Keep the ordered RTL list in `info.yaml` and `test/Makefile`
+in sync. On push, GitHub Actions runs both test suites, builds the datasheet
+and runs the Tiny Tapeout GDS build, precheck and gate-level test.
+The gate-level job supplies the CMOS5L cell models and routed netlist
+for `make -C test GATES=yes`.
+
+The flow, configuration and test harness are adapted from the
+[Tiny Tapeout IHP template](https://github.com/TinyTapeout/ttihp-verilog-template/tree/3b87b05b738e62103995470f655c4d218d6407fb)
+under its [Apache 2.0 license](LICENSE.tinytapeout).

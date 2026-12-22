@@ -122,6 +122,9 @@ O07 is resolved for capture simulation; CI and other block targets are deferred.
 
 ## Organizer Requirements — Recorded 2026-10-11
 
+The [December update](#competition-update--2026-12-21) supersedes the
+October tile, template and deadline guidance below and the 6x4 assumption in O09.
+
 Source: Jane Street organizer email supplied by Ayush in chat. These are email
 requirements and guidance, not independently checked current template availability.
 
@@ -191,3 +194,51 @@ not accepted architecture changes or established novelty claims.
 Suggested next comparison: express one UART transmitter and one input-dependent
 exchange using candidate FSM operations, then estimate state/configuration
 storage. This is a proposed evaluation, not authorization to implement new RTL.
+
+## Competition update — 2026-12-21
+
+The [organizer FAQ](https://blog.janestreet.com/protocol-emulator-asic-competition/)
+now confirms **8x4** as the maximum. Smaller entries are allowed. Use the
+[IHP template on main](https://github.com/TinyTapeout/ttihp-verilog-template)
+for CMOS5L. The deadline is **January 18, 2027 at 11:59 pm AoE**
+(January 19 at 3:59 am Pacific). The final form is still pending on the blog.
+
+O10 requires a public open-source repository with RTL, tests, passing Tiny
+Tapeout GDS and precheck, architecture and programming documentation, tooling,
+example programs, and a verification write-up covering AI use. The organizers
+strongly recommend gate-level simulation and emphasize flexibility and clarity.
+
+### O08 and O09 — Next checks
+
+- At `be4623b`, capture passes six cocotb tests and Verilator lint. Local
+  Yosys 0.58 rejects the wildcard import in `src/capture_engine.sv`. A temporary
+  copy using explicit package names for both internal widths passed generic
+  synthesis and all six tests. The official physical flow remains untested.
+- Choose a clock and timing range together. At an illustrative 10 MHz,
+  115200 baud takes about 87 cycles per bit. UART 8N1 byte 0x00 holds low
+  for about 781 cycles, exceeding the current 255-cycle limit. Test long
+  holds, the final idle interval, back-to-back edges and full storage.
+- Evaluate a small reloadable sequencer with timed pin updates, drive/release,
+  input sampling, conditional jumps and bounded waits. Prove the same RTL
+  can change its response after loading a different program. This remains
+  a proposal. The buffer depth, program encoding and host interface are open.
+- [Sophos](https://github.com/OliverKlug/sophos-protocol-emulator/blob/main/ISA.md)
+  describes timed replay, [Wirelingo](https://github.com/josusanmartin/wirelingo/blob/main/docs/demos.md)
+  turns a capture into a responder, and the
+  [Protocol Inference Tile](https://github.com/mrnathanhumphrey-droid/protocol-emulator-asic)
+  describes inferring a protocol and simulating it. Test an editable recording
+  with a live input wait and a timeout against early, late and missing responses.
+  Measure the difference from fixed replay before making any novelty claim.
+
+### D08 — Capture bring-up on Tiny Tapeout
+
+Use the CMOS5L IHP template at `3b87b05` and its `ttihp27a` actions.
+Explicit package references in the capture engine fix the Yosys 0.58
+import error above without changing the ports or event format.
+
+For an initial 8×4 build, keep the default 20 ns constraint and expose
+the existing synchronous capture interface through a [temporary pinout](info.md).
+The top-level test uses only the chip pins so it can also run on the routed
+netlist. Generic synthesis does not establish timing closure or precheck.
+O08 and O09 remain open for the programming model, final pinout, clock,
+sampling, storage and handling long gaps.

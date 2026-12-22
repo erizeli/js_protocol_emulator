@@ -1,0 +1,41 @@
+project:
+  title: "Protocol emulator"
+  author: "js_protocol_emulator team"
+  discord: ""
+  description: "Capture digital pin transitions as timed events with a ready/valid output."
+  language: "SystemVerilog"
+  clock_hz: 50000000
+  tiles: "8x4"
+  top_module: "tt_um_erizeli_protocol_emulator"
+  source_files:
+    - "event_pkg.sv"
+    - "capture_engine.sv"
+    - "tt_um_erizeli_protocol_emulator.sv"
+
+pinout:
+  ui[0]: "Sample 0"
+  ui[1]: "Sample 1"
+  ui[2]: "Start"
+  ui[3]: "Stop"
+  ui[4]: "Event ready"
+  ui[5]: ""
+  ui[6]: ""
+  ui[7]: ""
+  uo[0]: "Delta 0"
+  uo[1]: "Delta 1"
+  uo[2]: "Delta 2"
+  uo[3]: "Delta 3"
+  uo[4]: "Delta 4"
+  uo[5]: "Delta 5"
+  uo[6]: "Delta 6"
+  uo[7]: "Delta 7"
+  uio[0]: "Event value 0"
+  uio[1]: "Event value 1"
+  uio[2]: "Event mask 0"
+  uio[3]: "Event mask 1"
+  uio[4]: "Event valid"
+  uio[5]: "Capture active"
+  uio[6]: "Overflow"
+  uio[7]: ""
+
+yaml_version: 6
