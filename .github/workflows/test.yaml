@@ -25,6 +25,14 @@ jobs:
         shell: bash
         run: pip install -r test/requirements.txt
 
+      - name: Test the Python model and protocol fault scenarios
+        run: make -C verification model
+
+      - name: Check the standalone instruction decoder
+        run: |
+          make -C verification decoder
+          yosys -q -p 'read_verilog -sv src/instruction_decoder.sv; synth -top instruction_decoder; check -assert'
+
       - name: Test the capture engine
         run: make -C verification
 

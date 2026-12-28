@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="800" viewBox="0 0 1080 800" role="img" aria-labelledby="title desc">
+<title id="title">Python instruction reference model</title>
+<desc id="desc">Three encoded instructions execute over four cycles. Output enable lasts two cycles, so the program counter stays at one for both.</desc>
+<defs><marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#48708a"/></marker></defs>
+<rect width="1080" height="800" rx="22" fill="#f3f7fa"/>
+<text x="36" y="46" font-family="Arial,Helvetica,sans-serif" font-size="32" font-weight="700" text-anchor="start" fill="#152f46">Python instruction reference model</text>
+<text x="36" y="78" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="600" text-anchor="start" fill="#006e64">Three instructions, four clock cycles</text>
+<rect x="36" y="103" width="296" height="159" rx="13" fill="white"/>
+<text x="52" y="137" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#152f46">1   Write the program</text>
+<rect x="392" y="103" width="296" height="159" rx="13" fill="white"/>
+<text x="408" y="137" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#152f46">2   Encode 32-bit words</text>
+<rect x="748" y="103" width="296" height="159" rx="13" fill="white"/>
+<text x="764" y="137" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#152f46">3   Load the executor</text>
+<text x="52" y="172" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="500" text-anchor="start" fill="#152f46">DRIVE   preload high</text>
+<text x="410" y="172" font-family="Menlo,Consolas,monospace" font-size="19" font-weight="600" text-anchor="start" fill="#006e64">0x20101000</text>
+<text x="764" y="172" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="500" text-anchor="start" fill="#152f46">Decode and validate</text>
+<text x="52" y="203" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="500" text-anchor="start" fill="#152f46">OE      enable × 2</text>
+<text x="410" y="203" font-family="Menlo,Consolas,monospace" font-size="19" font-weight="600" text-anchor="start" fill="#006e64">0x40101001</text>
+<text x="764" y="203" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="500" text-anchor="start" fill="#152f46">Store the program</text>
+<text x="52" y="234" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="500" text-anchor="start" fill="#152f46">HALT    release</text>
+<text x="410" y="234" font-family="Menlo,Consolas,monospace" font-size="19" font-weight="600" text-anchor="start" fill="#006e64">0x00000000</text>
+<text x="764" y="234" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="500" text-anchor="start" fill="#152f46">Start at address 0</text>
+<path d="M336 182 H385" stroke="#48708a" stroke-width="2.5" fill="none" marker-end="url(#arr)"/>
+<path d="M692 182 H741" stroke="#48708a" stroke-width="2.5" fill="none" marker-end="url(#arr)"/>
+<path d="M895 262 V285 H540 V309" stroke="#48708a" stroke-width="2.5" fill="none" marker-end="url(#arr)"/>
+<rect x="36" y="315" width="272" height="138" rx="13" fill="#e0eaf4"/>
+<text x="52" y="345" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#152f46">Test inputs</text>
+<text x="52" y="378" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="500" text-anchor="start" fill="#152f46">13 observed pin levels</text>
+<text x="52" y="408" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="500" text-anchor="start" fill="#152f46">Optional comparison</text>
+<text x="52" y="431" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="500" text-anchor="start" fill="#152f46">result from the test</text>
+<rect x="358" y="315" width="364" height="138" rx="13" fill="#153550"/>
+<text x="540" y="349" font-family="Menlo,Consolas,monospace" font-size="24" font-weight="700" text-anchor="middle" fill="white">Executor.step()</text>
+<text x="540" y="383" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="500" text-anchor="middle" fill="white">Execute one clock cycle</text>
+<text x="540" y="415" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="500" text-anchor="middle" fill="#a8e6db">Hold, advance or jump</text>
+<rect x="772" y="315" width="272" height="138" rx="13" fill="#d5f2eb"/>
+<text x="788" y="345" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#006e64">Returned cycle</text>
+<text x="788" y="378" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="500" text-anchor="start" fill="#152f46">Address and outputs</text>
+<text x="788" y="404" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="500" text-anchor="start" fill="#152f46">Marker, sampled bit,</text>
+<text x="788" y="430" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="500" text-anchor="start" fill="#152f46">compare flag and halt</text>
+<path d="M308 383 H352" stroke="#48708a" stroke-width="2.5" fill="none" marker-end="url(#arr)"/>
+<path d="M722 383 H766" stroke="#48708a" stroke-width="2.5" fill="none" marker-end="url(#arr)"/>
+<path d="M466 453 V481 H616 V459" stroke="#48708a" stroke-width="2.5" fill="none" marker-end="url(#arr)"/>
+<text x="634" y="488" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="600" text-anchor="start" fill="#152f46">Repeat until HALT</text>
+<rect x="36" y="512" width="1008" height="254" rx="13" fill="white"/>
+<rect x="455" y="524" width="376" height="228" rx="13" fill="#dcf5ee"/>
+<text x="55" y="555" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="600" text-anchor="start" fill="#152f46">Cycle</text>
+<text x="352" y="555" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="500" text-anchor="middle" fill="#153550">0</text>
+<text x="546" y="555" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="500" text-anchor="middle" fill="#006e64">1</text>
+<text x="740" y="555" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="500" text-anchor="middle" fill="#006e64">2</text>
+<text x="934" y="555" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="500" text-anchor="middle" fill="#153550">3</text>
+<text x="55" y="599" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="600" text-anchor="start" fill="#152f46">Address (PC)</text>
+<text x="352" y="599" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="500" text-anchor="middle" fill="#153550">0</text>
+<text x="546" y="599" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="500" text-anchor="middle" fill="#006e64">1</text>
+<text x="740" y="599" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="500" text-anchor="middle" fill="#006e64">1</text>
+<text x="934" y="599" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="500" text-anchor="middle" fill="#153550">2</text>
+<text x="55" y="643" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="600" text-anchor="start" fill="#152f46">Instruction</text>
+<text x="352" y="643" font-family="Menlo,Consolas,monospace" font-size="19" font-weight="700" text-anchor="middle" fill="#153550">DRIVE</text>
+<text x="546" y="643" font-family="Menlo,Consolas,monospace" font-size="19" font-weight="700" text-anchor="middle" fill="#006e64">OE</text>
+<text x="740" y="643" font-family="Menlo,Consolas,monospace" font-size="19" font-weight="700" text-anchor="middle" fill="#006e64">OE</text>
+<text x="934" y="643" font-family="Menlo,Consolas,monospace" font-size="19" font-weight="700" text-anchor="middle" fill="#153550">HALT</text>
+<text x="55" y="687" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="600" text-anchor="start" fill="#152f46">Stored output bit</text>
+<text x="352" y="687" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="500" text-anchor="middle" fill="#153550">1</text>
+<text x="546" y="687" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="500" text-anchor="middle" fill="#006e64">1</text>
+<text x="740" y="687" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="500" text-anchor="middle" fill="#006e64">1</text>
+<text x="934" y="687" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="500" text-anchor="middle" fill="#153550">1</text>
+<text x="55" y="731" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="600" text-anchor="start" fill="#152f46">Pin 0 drive state</text>
+<text x="352" y="731" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="500" text-anchor="middle" fill="#153550">Released</text>
+<text x="546" y="731" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="500" text-anchor="middle" fill="#006e64">HIGH</text>
+<text x="740" y="731" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="500" text-anchor="middle" fill="#006e64">HIGH</text>
+<text x="934" y="731" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="500" text-anchor="middle" fill="#153550">Released</text>
+<text x="540" y="790" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="600" text-anchor="middle" fill="#006e64">OE holds for two cycles. The stored bit stays high even after HALT releases the pin.</text>
+</svg>
