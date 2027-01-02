@@ -14,9 +14,8 @@ module capture_engine (
   output logic active,
   output logic overflow
 );
-  import event_pkg::*;
-  logic [PIN_COUNT-1:0] previous;
-  logic [DELTA_WIDTH-1:0] elapsed;
+  logic [event_pkg::PIN_COUNT-1:0] previous;
+  logic [event_pkg::DELTA_WIDTH-1:0] elapsed;
 
   // elapsed counts unchanged samples since the last transition/baseline.
   // A transition on the next edge therefore has delta=1.

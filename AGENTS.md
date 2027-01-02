@@ -1,53 +1,26 @@
-Project:
-Jane Street Tiny Tapeout protocol-emulator ASIC competition.
+# Repository Guidelines
 
-Goal:
-Build a protocol-agnostic programmable event processor that:
-1. captures pin transitions as delta-time events,
-2. stores events,
-3. allows events to be modified,
-4. replays them deterministically,
-5. demonstrates UART/SPI/I2C behavior.
+## Start here
 
-Event representation:
-event_t = {
-    delta_time,
-    pin_mask,
-    pin_value
-}
+Build a reprogrammable protocol emulator and debugging ASIC for Jane Street’s Tiny Tapeout IHP CMOS5L competition. Read [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) and [docs/decisions.md](docs/decisions.md). Check `git status -sb`, including untracked files, before editing. The integrated working tree may be newer than GitHub. Preserve local work and confirm the target branch. Commit, push or submit only when requested. A push starts physical workflows.
 
-Initial architecture:
-pins
-→ pin_frontend
-→ capture_engine
-→ event_buffer
-→ event_processor
-→ replay_engine
-→ pins
+## Architecture and interfaces
 
-RTL:
-- SystemVerilog
-- synthesizable RTL only unless explicitly in verification/
-- avoid vendor-specific constructs
-- use ready/valid interfaces between streaming blocks
-- synchronous active-low reset unless documented otherwise
-- parameterize widths where useful, but avoid premature abstraction
+- Follow [info.yaml](info.yaml) and the [production top](src/tt_um_erizeli_protocol_emulator.sv). The old two-pin capture path is a regression fixture.
+- Keep generic, timed pin operations independent of protocol-specific Python programs. Preserve capture, host editing, deterministic replay and UART/SPI/I²C demonstrations.
+- Use [host.md](docs/host.md), [instructions.md](docs/instructions.md) and [execution-engine.md](docs/execution-engine.md) for external contracts. Trace words pack delta, changed mask and full value into 16/8/8 bits.
+- Explain proposed interface or timing changes before implementing them. Work on one architectural block at a time unless asked otherwise. Record accepted decisions, implications, superseded choices and open questions in the decision log.
 
-Verification:
-- cocotb + Python reference model
-- each RTL module should have standalone unit tests
-- cycle-accurate replay timing must be checked
-- capture and replay should be independently testable
+## Coding conventions
 
-Physical-design constraints:
-- Tiny Tapeout IHP CMOS5L
-- area is constrained
-- prioritize simple datapaths and small storage
-- do not add large structures without discussing area implications
+Use portable synthesizable SystemVerilog in `src/` and simulation-only code in `verification/`. Follow local two-space RTL and four-space Python indentation. Use snake_case signals and modules, uppercase constants, synchronous active-low `rst_n`, nonblocking clocked assignments and explicit combinational defaults. Use ready/valid for stallable streams. Preserve fixed-cycle memory and sample contracts. Parameterize useful widths. Discuss area before adding large storage or datapaths. Keep technology bindings isolated.
 
-Workflow:
-- do not modify multiple architectural blocks at once unless asked
-- explain proposed interface changes before applying them
-- preserve existing passing tests
-- add tests for new functionality
-  
+## Verification
+
+- Add standalone cocotb tests and Python model comparisons for new blocks. Preserve passing tests. Check cycle boundaries, reset, faults and independent capture/replay timing.
+- Run `make -C verification preflight` for Python, RTL, lint and hierarchy checks. Use `make -C test sim` for integrated pins. Plain `make -C verification` tests legacy capture.
+- Keep source lists in `info.yaml`, `test/Makefile` and `verification/Makefile` synchronized. Report commands, failures and assumptions. Distinguish simulation, synthesis and physical sign-off.
+
+## Collaboration
+
+Keep updates short. Present consequential choices individually with a recommendation and trade-offs. Document AI contributions and independent verification for the submission.

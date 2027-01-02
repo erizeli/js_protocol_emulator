@@ -1,6 +1,6 @@
 # MVP Contract
 
-Status: capture interface implemented below; buffer and replay contracts pending.
+Historical two-pin prototype. For the current design see [host and replay](host.md).
 See `decisions.md` for accepted requirements and open choices.
 
 ## Shared Events
