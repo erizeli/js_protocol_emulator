@@ -3,24 +3,38 @@
 Protocol-agnostic event capture, storage, modification, and deterministic replay
 for the Jane Street Tiny Tapeout competition.
 
-programmable fsm w lut/ cgra / serv
-run length encoder 
+The integrated RTL includes a programmable execution engine, byte
+receiver, four assertion slots, circular trace, replay and an SPI host.
+See the [host contract](docs/host.md) and [pin guide](docs/info.md).
 
-The initial MVP milestone is capture → store → replay. Event modification,
-protocol demonstrations, and physical integration follow later.
+## Pre-synthesis check
+
+Install Icarus Verilog, Verilator, Yosys and Python 3.9–3.13. From the
+repository root run
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r verification/requirements.txt
+make -C verification preflight
+```
+
+This runs Python and cocotb regressions, Verilator lint and Yosys hierarchy
+elaboration only. Run `make -C test sim` for the integrated pin tests.
+The 50 MHz clock is a target. Both 256 × 32 memories use portable RTL.
+Confirm macro mapping, timing, area and power before physical integration.
 
 ## Layout
 
-- `src/` contains the capture engine, event type and Tiny Tapeout wrapper.
+- `src/` contains the RTL and Tiny Tapeout wrapper.
 - `test/` provides the Tiny Tapeout test and synthesis commands.
 - `verification/`: cocotb tests, Python model, and simulation-only harness.
 - `docs/decisions.md`: active record of agreed decisions, implications, and open choices.
-- `docs/mvp-contract.md`: interface and timing contracts to settle before RTL.
+- `docs/mvp-contract.md`: historical capture prototype contract.
 - `AGENTS.md`: repository working guidelines.
 
 ## Development
 
-The first executable slice tests capture using Icarus Verilog and cocotb.
+The original two-pin capture suite remains available through `make -C verification legacy`.
 `make -C verification help` lists the simulation commands.
 
 Before implementing a block, resolve its relevant open decisions and document
@@ -151,50 +165,27 @@ and scripted peers. They do not measure physical timing margins.
 ## Verify the standalone instruction decoder
 
 Run `make -C verification decoder` to compare the SystemVerilog decoder
-against Python with directed and randomized words. The Tiny Tapeout top
-still targets capture only.
+against Python with directed and randomized words.
 
-## Run the First RTL Test
+## Verify the execution engine
 
-The capture engine is implemented; buffer and replay remain placeholders.
-The cocotb suite sends a synthetic UART frame and checks event timing against a
-Python model, plus simultaneous transitions, stalls, overflow, and reset.
+Run `make -C verification engine` to compare the [execution engine](src/execution_engine.sv)
+against Python with a simulated synchronous program memory. See the
+[interface and timing contract](docs/execution-engine.md) for startup,
+sample timing, halt behavior and faults. The integrated top uses the same engine.
 
-With Python 3.9–3.13 and Icarus Verilog 12.0 available
-(this machine uses `/usr/bin/python3` for the virtual environment):
+## Verify the receiver and byte comparator
 
-```sh
-/usr/bin/python3 -m venv .venv
-.venv/bin/python -m pip install -r verification/requirements.txt
-make -C verification
-make -C verification WAVES=1
-```
+Run `make -C verification receiver` for standalone receiver tests and
+the [engine feedback simulation](verification/integration/engine_receiver_tb.sv).
+Both compare RTL against Python. See [receiver timing](docs/execution-engine.md#receiver-feedback)
+for the byte event and branch interface.
 
-Waveforms are generated under `verification/sim_build/`. Tests currently use two
-pins and an eight-bit delta. This verifies sampled capture, not external pin
-synchronization, event storage, or replay.
+## Tiny Tapeout integration
 
-## Tiny Tapeout bring-up
-
-The [pin guide](docs/info.md) describes the capture-only build. The
-[project metadata](info.yaml) selects IHP CMOS5L 8×4 in combination with
-the GDS workflow. The 50 MHz target matches the template's 20 ns constraint.
-These settings and the pinout are provisional.
-
-From the repository root, run these checks with Yosys and the simulation
-dependencies above.
-
-```sh
-make -C test synth
-make -C test
-```
-
-The first command checks generic synthesis. The second tests the wrapper
-through its pins. Keep the ordered RTL list in `info.yaml` and `test/Makefile`
-in sync. On push, GitHub Actions runs both test suites, builds the datasheet
-and runs the Tiny Tapeout GDS build, precheck and gate-level test.
-The gate-level job supplies the CMOS5L cell models and routed netlist
-for `make -C test GATES=yes`.
+Keep the ordered source lists in `info.yaml`, `verification/Makefile`
+and `test/Makefile` aligned. Pushing triggers synthesis, GDS and
+gate-level jobs. The preflight target does not run these stages.
 
 The flow, configuration and test harness are adapted from the
 [Tiny Tapeout IHP template](https://github.com/TinyTapeout/ttihp-verilog-template/tree/3b87b05b738e62103995470f655c4d218d6407fb)

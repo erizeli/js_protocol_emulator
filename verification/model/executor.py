@@ -85,7 +85,7 @@ class Executor:
         if self.trace is not None:
             report = edge.assertions
             failure = report.first if report and report.trigger else None
-            self.trace.step(pins, unknown=unknown, failure=failure)
+            self.trace.step(pins, unknown=unknown, failure=failure, freeze=edge.halted)
         return edge
 
     def _execute(self, pins, mismatch, unknown):

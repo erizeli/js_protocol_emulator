@@ -1,30 +1,33 @@
 ## How it works
 
-This first build measures time between changes on two synchronous digital
-inputs. Start records a baseline. Each later change produces one event with
-the number of rising clock edges since the baseline or previous change,
-a mask of the pins that changed and the new two-bit sample.
+A 50 MHz programmable sequencer drives and samples digital pins. Four
+independent rules monitor deadlines, event counts and outstanding requests.
+The first failure pulses UO7 and triggers a configurable recording window.
+An SPI host can retrieve, edit and replay timestamped transitions.
 
-While selected, UIO[6:0] are outputs. UIO[7] stays unused with its driver off.
-UO[7:0] gives the elapsed cycle count. UIO[1:0] holds the sample, UIO[3:2]
-the mask, UIO[4] event valid, UIO[5] capture active and UIO[6] overflow.
-Only interpret the event fields while valid is high.
+UI0, UI1 and UI2 are MOSI, SCLK and active-low CS. UO0 is MISO.
+UI3–7 are additional monitor inputs. UO1–6 provide dedicated stimulus.
+UIO0–7 are bidirectional protocol pins. Inputs use two sampling stages.
 
 ## How to test
 
-Drive UI[1:0] and the control inputs synchronously. Assert reset low for
-two rising edges, then release it. Hold UI[4] (ready) low for this example.
-Pulse UI[2] (start) for one rising edge with a sample of 01. Hold that
-sample for two more rising edges and change it to 10 on the third.
-Expect UO = 3, mask = 11, sample = 10 and valid = 1.
+Select the design, drive CS high and SCLK low, and hold reset low for
+at least two core clocks. Use Mode 0, MSB first. Allow at least six core
+clocks per half-period for the simulated example. Send each row under
+one CS assertion. Bytes below are hexadecimal.
 
-Raise ready to accept the event on the next rising edge. Pulse UI[3]
-(stop) to end capture. Stop preserves pending data. Another change during
-a stall or a gap of 256 cycles stops capture and raises overflow.
-Drain any pending event before starting again.
+    01 00 00 00 00 40
+    02 00 20 10 10 00 40 10 10 00 00 00 00 00
+    01 FF 00 00 03 01
+    81 80 00 00 00 00
+
+This sets hold-last, loads DRIVE, OE and HALT, starts three words and
+reads status. Expect UIO0 driven high and status bits 4 and 3 set.
+See docs/host.md in the repository for all commands and registers.
 
 ## External hardware
 
-Use a synchronous digital stimulus source and a logic analyzer for a bench
-test. This build has no input synchronizers, recording memory or replay.
-The simulation uses the same external pin interface.
+Use a dedicated SPI controller and compatible digital signal levels.
+MISO drives low when inactive. Use pull-ups for open-drain buses and
+external transceivers or level shifters where required. Avoid driving a
+line against another active output. Physical timing remains unverified.

@@ -57,7 +57,7 @@ def _mismatch():
     return Count(Event("mismatch"), 0)
 
 
-def uart(*, reply=0x53, bad_stop=False):
+def uart(*, reply=0x53, bad_stop=False, runner=_run):
     """8N1 at 115200 baud. TX=0, RX=1. A silent peer uses reply=None."""
     period = 434
     program = [I(Op.DRIVE, mask=1, value=1), I(Op.OE, mask=1, value=1, hold=period)]
@@ -83,11 +83,11 @@ def uart(*, reply=0x53, bad_stop=False):
             return Drive(2, 2)
         return Drive(2, frame[(t - start) // period] << 1)
 
-    return _run(program, peer, rules, [0, 1], slot=(1, 0), pullups=1, limit=12000,
+    return runner(program, peer, rules, [0, 1], slot=(1, 0), pullups=1, limit=12000,
                 lsb=True, hold_last=True, post_timeout=2 * period)
 
 
-def spi(*, reply=0x53, extra_clock=False, sample_offset=12, delay=0):
+def spi(*, reply=0x53, extra_clock=False, sample_offset=12, delay=0, runner=_run):
     """Mode 0, 1 MHz. MOSI=0, SCLK=1, CS_n=2, MISO=3."""
     check("delay", delay, 49)
     program = [I(Op.DRIVE, mask=7, value=4), I(Op.OE, mask=7, value=7, hold=25)]
@@ -117,11 +117,11 @@ def spi(*, reply=0x53, extra_clock=False, sample_offset=12, delay=0):
             level = bits[index] if index < 8 else 0
         return Drive(8, level << 3)
 
-    return _run(program, peer, rules, range(4), slot=(3, sample_offset), pullups=7,
+    return runner(program, peer, rules, range(4), slot=(3, sample_offset), pullups=7,
                 hold_last=True, limit=700)
 
 
-def i2c(*, reply=0x53, nack=False, stretch=0):
+def i2c(*, reply=0x53, nack=False, stretch=0, runner=_run):
     """Read one byte from address 0x50. SDA=0, SCL=1. None holds SCL low."""
     if stretch is not None and (not isinstance(stretch, int) or stretch < 0):
         raise ValueError("stretch must be a nonnegative cycle count or None")
@@ -174,5 +174,5 @@ def i2c(*, reply=0x53, nack=False, stretch=0):
                 low |= 2
         return Drive(low)
 
-    return _run(program, peer, rules, [0, 1], slot=(0, 125), pullups=3, limit=11500,
+    return runner(program, peer, rules, [0, 1], slot=(0, 125), pullups=3, limit=11500,
                 post_timeout=800)

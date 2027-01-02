@@ -17,7 +17,8 @@ class ProtocolTests(unittest.TestCase):
         self.assertEqual(run.failures, [])
         self.assertEqual(run.triggers, [])
         self.assertIsNone(run.trace.failure)
-        self.assertFalse(run.trace.frozen)
+        self.assertTrue(run.trace.frozen)
+        self.assertEqual(run.trace.freeze_cycle, run.halt_cycle)
         self.assertEqual([byte for _, byte in run.received], [0x53])
 
     def fault(self, run, slot, t, reason="extra event"):

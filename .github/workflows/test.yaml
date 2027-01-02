@@ -33,6 +33,19 @@ jobs:
           make -C verification decoder
           yosys -q -p 'read_verilog -sv src/instruction_decoder.sv; synth -top instruction_decoder; check -assert'
 
+      - name: Compare the execution engine with Python and check synthesis
+        run: |
+          make -C verification engine
+          yosys -q -p 'read_verilog -sv src/instruction_decoder.sv src/execution_engine.sv; synth -top execution_engine; check -assert'
+
+      - name: Test receiver and execution feedback
+        run: |
+          make -C verification receiver
+          yosys -q -p 'read_verilog -sv src/receiver.sv; synth -top receiver; check -assert'
+
+      - name: Test remaining RTL blocks and capture compatibility
+        run: make -C verification assertions overflow trace replay bank frontend host legacy
+
       - name: Test the capture engine
         run: make -C verification
 
@@ -51,6 +64,7 @@ jobs:
         with:
           paths: |
             verification/results.xml
+            verification/sim_build/*/results.xml
             test/results.xml
         if: always()
 
@@ -61,6 +75,7 @@ jobs:
           name: test-results
           path: |
             verification/results.xml
+            verification/sim_build/*/results.xml
             test/tb.fst
             test/results.xml
             test/output/*

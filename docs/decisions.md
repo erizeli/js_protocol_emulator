@@ -989,3 +989,92 @@ with level 0 for match and 1 for mismatch. Sources 14 and 15 are
 reserved. WAIT accepts only physical inputs 0–12. The decoder checks
 source legality. The execution engine must fault if no valid result
 exists when a comparison branch executes (D39).
+
+### O62 — Standalone execution engine integration
+
+The [engine contract](execution-engine.md) assumes one-cycle program
+reads, two startup edges before Python cycle zero and pre-edge sample
+and marker strobes. Confirm SRAM and receiver timing during integration.
+The host must supply validated configuration and lengths. The physical
+top remains capture-only.
+
+### O34 and O62 — Receiver feedback verification
+
+The receiver and execution engine match Python in the simulation harness
+for an eighth-sample mismatch, next-instruction branching, CLEAR_RX and
+skipped comparisons. D45 supplies partial-byte recovery. The monitor
+must consume the combinational mismatch event on the sample edge.
+Confirm timing of this path after integrating the assertion RTL.
+
+## Integrated pre-synthesis RTL
+
+### D64 — Host and memory implementation choices
+
+The [host contract](host.md) defines the register map, SPI commands and
+status packing used by this revision. Use two single-port inferred
+256 × 32 banks with registered reads and a held output when disabled.
+Replay reuses the program bank. Python edits captured words before
+upload. The replay baseline is presented one edge before the first
+possible data change. The final value is held for one cycle unless
+hold-last is configured. Zero delta causes a replay fault.
+
+### D65 — Integrated timing and priorities
+
+The monitor, capture and execution paths share the synchronized pin
+sample. The assertion engine uses inclusive deadlines, boundary events
+before clearing, and D49 priority. The first failure has priority over
+manual or normal freeze. STOP and normal termination freeze an untriggered
+trace. Execution can continue after manual freeze. The timestamp starts
+at the first active cycle. Trigger output is registered for one cycle.
+The RTL implements D41–D63. The standalone Python executor takes already
+synchronized inputs and uses unbounded absolute cycle indices. Its trace
+and assertion models now include normal freeze, bounded counters and
+first-failure masks. Host readback handles 40-bit modulo time.
+
+### O63 — Physical implementation checks (SRAM binding resolved by D66)
+
+No memory macros have been selected. Confirm that both banks map to
+suitable CMOS5L memories, including read latency and disabled output
+behavior. Check synchronizer placement, host SPI margins, integrated
+50 MHz timing, power and 8×4 fit. Pre-synthesis verification provides
+no evidence of closure on those items.
+
+### D66 — Bind `2 × RM_IHPSG13_1P_256x32_c2_bm_bist` SRAM macros
+
+Selected `RM_IHPSG13_1P_256x32_c2_bm_bist` (416.64 × 118.78 µm each,
+49,488.5 µm² each) for both `program_bank` and `trace_bank`. In
+`IHP-Open-PDK`, `sg13cmos5l_sram` symlinks directly to `sg13g2_sram`.
+Verified in the upstream behavioral model that `A_DOUT` holds its
+previous value when `A_MEN=0` or `A_WEN=1, A_REN=0`, matching the
+existing `event_buffer` contract without extra holding registers.
+`A_DLY` is tied to `1'b1` (checked by the upstream simulation wrapper)
+and all `A_BIST_*` inputs are tied low. Slow-corner (`1.08 V, 125 °C`)
+`A_CLK → A_DOUT` is 5.13–5.44 ns, leaving ~14.6 ns of logic budget
+at 50 MHz.
+
+Physical integration follows `TinyTapeout/ttihp-cmos5l-sram-example`
+using `librelane_plugin_sram_pdn.py`, `odb_stripes.py`
+(`Project.ExtendPowerStripes`), `src/pdn_cfg.tcl`, and `src/sram_bb.v`.
+Both macros sit along the bottom edge with `FS` orientation at
+`[3.36, 3.78]` and `[452.96, 3.78]` (`10 × 44.96 µm` pitch), aligning
+their 11.24 µm `VDD!`/`VDDARRAY!`/`VSS!` Metal4 columns to
+`PDN_VPITCH=44.96`, `PDN_VWIDTH=2.1`, `PDN_VSPACING=3.52`, and
+`PDN_VOFFSET=6.15`. RTL and gate-level simulations use the Apache-2.0
+upstream models in `test/sram_model/` with `-DFUNCTIONAL -DSIM`.
+Full GDS, LVS, KLayout DRC, IR drop connectivity, precheck, STA timing
+closure, and gate-level simulation remain pending a `ttihp27a` run.
+
+### D67 — Clear `validated` when `cfg[0][7]` (replay mode) changes
+
+Writing register `0` with a different `use_replay` bit (`wdata[7] != cfg[0][7]`)
+while idle now clears `validated`, blocking `RESTART` until the host either
+reloads `program_bank` or explicitly issues `START` with the expected length.
+Changing other configuration fields keeps `validated` asserted so parameter
+sweeps can still use `RESTART`.
+
+### D68 — Suppress `replay_engine.executing` on `stop`
+
+Match `execution_engine`: drive `executing = state == RUN && rst_n && !start && !stop`
+and compute `finishing` directly from `state == RUN`. On a `stop` edge during
+replay, `tick` stays low so `assertion_engine` cannot trigger and `timestamp`
+does not advance, while `capture_tick` still freezes an untriggered trace.

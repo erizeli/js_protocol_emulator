@@ -23,7 +23,7 @@ class TraceCapture:
         if not depth:
             raise ValueError("depth must be positive")
         check("post_events", post_events, depth)
-        if not isinstance(timeout, int) or timeout < 1:
+        if not isinstance(timeout, int) or not 1 <= timeout <= 0xFFFFFF:
             raise ValueError("timeout must be a positive cycle count")
         self.selected = sum(1 << pin for pin in self.channels)
         self.post_events = post_events
@@ -71,7 +71,7 @@ class TraceCapture:
         if unknown & self.selected:
             raise ValueError("floating or contested trace input")
 
-    def step(self, pins, *, unknown=0, failure=None):
+    def step(self, pins, *, unknown=0, failure=None, freeze=False):
         """Supply the first Failure on its trigger edge, even for a silent bus."""
         if self.frozen:
             return
@@ -105,4 +105,7 @@ class TraceCapture:
                 self.freeze_reason = "timeout"
             if self.freeze_reason:
                 self.freeze_cycle = self.cycle
+        elif freeze:
+            self.freeze_reason = "manual"
+            self.freeze_cycle = self.cycle
         self.cycle += 1

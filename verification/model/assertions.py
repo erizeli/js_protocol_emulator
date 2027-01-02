@@ -58,7 +58,7 @@ class Deadline:
     halt: bool = False
 
     def __post_init__(self):
-        if not isinstance(self.cycles, int) or self.cycles < 1:
+        if not isinstance(self.cycles, int) or not 1 <= self.cycles <= 0xFFFFFF:
             raise ValueError("deadline must be a positive number of cycles")
         if self.overlap not in ("fail", "ignore"):
             raise ValueError("overlap must be fail or ignore")
@@ -72,7 +72,7 @@ class Count:
     halt: bool = False
 
     def __post_init__(self):
-        if not isinstance(self.expected, int) or self.expected < 0:
+        if not isinstance(self.expected, int) or not 0 <= self.expected <= 0xFFFFFF:
             raise ValueError("expected count must be nonnegative")
 
 
@@ -100,7 +100,10 @@ class Report:
 
 
 class AssertionEngine:
-    def __init__(self, *rules):
+    def __init__(self, *rules, width=24):
+        if not 1 <= width <= 24:
+            raise ValueError("width must be 1..24")
+        self.maximum = (1 << width) - 1
         if len(rules) > 4:
             raise ValueError("at most four assertion slots")
         for rule in rules:
@@ -120,6 +123,8 @@ class AssertionEngine:
         self.cycle = 0
         self.previous = None
         self.first = None
+        self.first_mask = 0
+        self.locked = [False] * len(self.rules)
         self.due = [None] * len(self.rules)
         self.counts = [0] * len(self.rules)
 
@@ -141,7 +146,9 @@ class AssertionEngine:
                 reason = self._deadline(slot, rule, fired(rule.request), fired(rule.response))
             else:
                 end = rule.end is not None and fired(rule.end)
-                if isinstance(rule, Count):
+                if self.locked[slot]:
+                    reason = None
+                elif isinstance(rule, Count):
                     hit = fired(rule.event)
                     self.counts[slot] += int(hit)
                     reason = None
@@ -159,7 +166,12 @@ class AssertionEngine:
                             reason = "extra response"
                     if end and self.counts[slot]:
                         reason = "missing response"
+                if self.counts[slot] > self.maximum:
+                    self.counts[slot] = self.maximum
+                    self.locked[slot] = True
+                    reason = "overflow"
                 if end:
+                    self.locked[slot] = False
                     self.counts[slot] = 0
             if reason:
                 failures.append(Failure(self.cycle, slot, reason))
@@ -167,6 +179,7 @@ class AssertionEngine:
         trigger = self.first is None and bool(failures)
         if trigger:
             self.first = failures[0]
+            self.first_mask = sum(1 << f.slot for f in failures)
         self.previous = (pins, unknown)
         self.cycle += 1
         halt = any(self.rules[f.slot].halt for f in failures)

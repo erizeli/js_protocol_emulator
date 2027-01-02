@@ -47,5 +47,5 @@ from the history, including any word on the trigger edge. Failure
 metadata is separate from the ring.
 
 With a monitor attached, continue stepping after halt until frozen or
-until the test's cycle limit. A run without a trigger keeps rolling.
+until the test's cycle limit. Normal completion freezes an untriggered trace.
 Use `reset()` to rearm a standalone trace before a new run.
