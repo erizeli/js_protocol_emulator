@@ -1,8 +1,10 @@
 # Derived from LibreLane 3.1.0 scripts/base.sdc with one explicit exception:
-# Tiny Tapeout's project-select pin `ena` is quasi-static (held high while the
-# design is selected, with synchronous `rst_n` asserted after selection).
-# Excluding `ena` avoids false single-cycle 50 MHz setup violations and stops
-# hold buffers from being inserted on the combinational reset_n cone.
+# Tiny Tapeout's project-select pin `ena` is quasi-static, and `rst_n` is held
+# low for at least two core clocks per docs/info.md (reset_n = rst_n && ena).
+# Excluding {ena rst_n} prevents false single-cycle 50 MHz setup violations and
+# stops hold buffers from being inserted on the combinational reset_n cone.
+# Note: single-cycle `rst_n` deassertion is not constrained to 20 ns; all
+# internal, SRAM, and data I/O paths remain fully constrained at 50 MHz.
 set clock_name __VIRTUAL_CLK__
 set port_args ""
 if { [info exists ::env(CLOCK_PORT)] && $::env(CLOCK_PORT) ne "" } {
@@ -83,5 +85,5 @@ if { [info exists ::env(OPENLANE_SDC_IDEAL_CLOCKS)] && $::env(OPENLANE_SDC_IDEAL
     set_propagated_clock [all_clocks]
 }
 
-# Quasi-static project-select pin (see header comment).
-set_false_path -from [get_ports ena]
+# Quasi-static project-select and multi-cycle reset pins (see header comment).
+set_false_path -from [get_ports {ena rst_n}]
