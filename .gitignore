@@ -19,5 +19,8 @@ results.xml
 /src/config_merged.json
 /test/gate_level_netlist.v
 
+# GDS logs
+GDS_logs/
+
 # Host metadata
 .DS_Store

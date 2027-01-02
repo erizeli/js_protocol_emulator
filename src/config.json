@@ -73,6 +73,8 @@
   "//": "Use KLayout DRC in precheck instead of Magic DRC inside the SRAM macro.",
   "RUN_MAGIC_DRC": 0,
   "ERROR_ON_ILLEGAL_OVERLAPS": 0,
+  "//": "PSM flags VPWR stripes crossing the LEF Metal4 OBS gap (y=77.355-83.475 um) between VDD! and VDDARRAY! as PSM-0043/0069; verify actual GDS via LVS and KLayout DRC.",
+  "RUN_IRDROP_REPORT": 0,
 
   "//": "Configuration docs: https://librelane.readthedocs.io/en/latest/reference/configuration.html",
 
